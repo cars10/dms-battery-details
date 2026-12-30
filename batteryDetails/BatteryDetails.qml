@@ -69,9 +69,10 @@ Battery {
         readonly property bool pluggedIn: BatteryService.isPluggedIn
         readonly property real watts: Math.abs(BatteryService.signedChangeRate)
         readonly property color accent: BatteryService.colorFor("primary", BatteryService.batteryLevel, charging, Theme.surfaceText, pluggedIn)
+        // Compares energy like BatteryService's time estimate does, so both switch from the limit to full together.
         readonly property real chargeLimit: {
             const limit = SettingsData.batteryChargeLimit;
-            return !SettingsData.batteryScaleToChargeLimit && limit > BatteryService.batteryLevel && limit < 100 ? limit : 100;
+            return !SettingsData.batteryScaleToChargeLimit && BatteryService.batteryEnergy < BatteryService.batteryCapacity * limit / 100 ? limit : 100;
         }
         readonly property string status: {
             if (pluggedIn && !charging)
@@ -86,7 +87,6 @@ Battery {
 
         readonly property int historySpan: 24 * 3600
         readonly property int slotCount: 96
-        readonly property int rowHeight: 28
         property bool showHistory: false
         property var history: []
         property var wattHistory: []
@@ -109,8 +109,8 @@ Battery {
         }
 
         // One line per power source; each run includes the next run's first point so the line stays connected.
-        function levels(pluggedIn) {
-            return history.map((slot, i) => slot && (slot.pluggedIn === pluggedIn || history[i - 1]?.pluggedIn === pluggedIn) ? slot.percent : null);
+        function levels(onAc) {
+            return history.map((slot, i) => slot && (slot.pluggedIn === onAc || history[i - 1]?.pluggedIn === onAc) ? slot.percent : null);
         }
 
         function clock(seconds) {
@@ -123,11 +123,12 @@ Battery {
                 showHistory = false;
         }
 
+        // Only while the graph is on screen; everything else follows UPower's own updates.
         Timer {
             interval: 60000
             repeat: true
             triggeredOnStart: true
-            running: panel.active
+            running: panel.active && panel.showHistory
             onTriggered: panel.refreshHistory()
         }
 
@@ -252,6 +253,8 @@ Battery {
             }
 
             InfoRow {
+                id: powerMode
+
                 visible: PowerProfileWatcher.available
                 label: "Power mode"
 
@@ -267,7 +270,7 @@ Battery {
                             required property var modelData
                             readonly property bool current: modelData === PowerProfileWatcher.currentProfile
 
-                            buttonSize: panel.rowHeight - 4
+                            buttonSize: powerMode.height - 4
                             iconSize: Theme.iconSizeSmall
                             iconName: Theme.getPowerProfileIcon(modelData)
                             iconColor: current ? Theme.primary : Theme.surfaceVariantText
@@ -289,7 +292,7 @@ Battery {
                 id: historyRow
 
                 width: parent.width
-                height: panel.rowHeight
+                height: powerMode.height
                 checkable: true
                 checked: panel.showHistory
                 Accessible.name: "Last 24 hours"
@@ -301,6 +304,8 @@ Battery {
 
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
+                    // The hovered point's details take the whole row.
+                    visible: graph.hovered < 0
                     text: "Last 24 hours"
                     font.pixelSize: Theme.fontSizeSmall
                     color: historyRow.hovered ? Theme.surfaceText : Theme.surfaceVariantText
@@ -371,12 +376,10 @@ Battery {
                                 color: Theme.withAlpha(Theme.surfaceText, 0.07)
                             }
 
-                            StyledText {
+                            AxisLabel {
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: guide.modelData + "%"
-                                font.pixelSize: Math.round(Theme.fontSizeSmall * 0.85)
-                                color: Theme.withAlpha(Theme.surfaceVariantText, 0.7)
                             }
                         }
                     }

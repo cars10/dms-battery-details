@@ -19,11 +19,16 @@ Battery {
     // PluginPopout reads this from its creator.
     property string layerNamespacePlugin: "battery-details"
 
-    // Follow the builtin battery entry's display options while one (even a hidden one) is on this bar.
+    // Replaces the builtin "91% (5h 2m) -8.9W"; the icon already shows the direction, so the sign goes.
+    readonly property string horizontalSideText: [
+        sidePercentShown ? `${BatteryService.displayBatteryLevelText}%` : "",
+        showTime ? batteryTimeText : "",
+        batteryPowerText.replace(/^[+-]/, "").replace("W", " W")
+    ].filter(part => part).join(" · ")
+
+    // The builtin widget reads its display options from widgetData; hand it this plugin's settings instead of the bar entry.
     function syncOptions() {
-        const entry = SettingsData.barWidgetEntry(barConfig, "battery");
-        if (entry)
-            widgetData = entry;
+        widgetData = SettingsData.getPluginSettingsForPlugin(pluginId);
     }
 
     function openPopout(request) {
@@ -39,10 +44,20 @@ Battery {
         openPopout(PopoutManager.requestHoverPopout);
     }
 
-    onBarConfigChanged: syncOptions()
+    onPluginIdChanged: syncOptions()
+    // Only bar entries carry an id, so this catches the host assigning one and not our own assignment.
     onWidgetDataChanged: {
-        if (widgetData?.id !== "battery")
+        if (widgetData?.id !== undefined)
             syncOptions();
+    }
+
+    Connections {
+        target: root.pluginService
+
+        function onPluginDataChanged(changedPluginId) {
+            if (changedPluginId === root.pluginId)
+                root.syncOptions();
+        }
     }
 
     popoutTarget: popout

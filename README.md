@@ -1,10 +1,16 @@
 # Battery Details
 
-A battery widget for the [DMS](https://duxlabs.dev) bar. Same icon as the builtin one, but the popout also shows charging power, power draw, capacity, health, power mode and a 24 hour graph.
+A battery widget for the [DMS](https://duxlabs.dev) bar with charging power, power draw, capacity, health, power mode and a 24 hour graph.
 
 ![Popout while charging](screenshots/charging.png) ![Popout on battery with the graph open](screenshots/on-battery.png)
 
-**Disclaimer:** this plugin, including this README, was written by AI (Claude) and only tested on one laptop.
+**Disclaimer:** this plugin, including this README, was written by AI (Claude). It was only tested on a Framework Laptop 13 Pro with an Intel Core Ultra X7 358H.
+
+## Dependencies
+
+- [DMS](https://duxlabs.dev) 2.2.1 or newer
+- UPower
+- power-profiles-daemon (optional, for the power mode switch)
 
 ## Install
 
@@ -16,14 +22,14 @@ dms ipc call plugin-scan rescan batteryDetails
 dms ipc call plugins enable batteryDetails
 ```
 
-Then add it to your bar in the DMS settings. Hide the builtin battery widget instead of removing it, the plugin uses its display settings.
+Then add it to your bar in the DMS settings. You can remove the builtin battery widget. Style, percentage, time and power in the bar can be changed in the plugin settings.
 
 ## Notes
 
 - Power draw is only available on battery.
 - Values come from UPower and update about every 30 seconds.
 - The charge limit is only a marker, the plugin does not enforce it.
-- Tested with DMS 2.2.1. It uses DMS internals, so updates may break it.
+- It uses DMS internals, so DMS updates may break it.
 
 ## License
 

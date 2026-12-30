@@ -2,7 +2,7 @@
 
 A battery widget for the [DMS](https://duxlabs.dev) bar with charging power, power draw, capacity, health, power mode and a 24 hour graph.
 
-![Popout while charging](screenshots/charging.png) ![Popout on battery with the graph open](screenshots/on-battery.png)
+<img src="screenshots/popout.png" width="745" alt="Popout while charging, and on battery with the 24 hour graph open">
 
 **Disclaimer:** this plugin, including this README, was written by AI (Claude). It was only tested on a Framework Laptop 13 Pro with an Intel Core Ultra X7 358H.
 

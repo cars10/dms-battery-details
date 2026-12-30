@@ -8,7 +8,7 @@ import qs.Modules.Plugins
 import qs.Services
 import "data/BatteryHistory.js" as BatteryHistory
 
-// Extends the builtin widget itself, so icon, percentage and colors cannot drift from it.
+// Extends the builtin widget itself, so icon and percentage cannot drift from it.
 Battery {
     id: root
 
@@ -25,6 +25,16 @@ Battery {
         showTime ? batteryTimeText : "",
         batteryPowerText.replace(/^[+-]/, "").replace("W", " W")
     ].filter(part => part).join(" · ")
+
+    // The builtin "level" mode turns yellow at twice the low threshold; stay green until the threshold itself.
+    // shortcut: icon style only, the other styles color themselves in BatteryMeter; extend when it offers a color hook
+    function entryColor(item, neutral) {
+        const system = item.kind === "system";
+        const percentage = system ? BatteryService.batteryLevel : item.percentage;
+        if (colorMode === "level" && percentage > SettingsData.batteryLowThreshold)
+            return Theme.success;
+        return BatteryService.colorFor(colorMode, percentage, item.charging, neutral, system && BatteryService.isPluggedIn, Theme.widgetActiveIconColor);
+    }
 
     // The builtin widget reads its display options from widgetData; hand it this plugin's settings instead of the bar entry.
     function syncOptions() {

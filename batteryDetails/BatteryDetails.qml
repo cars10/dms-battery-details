@@ -82,6 +82,8 @@ Battery {
 
         readonly property bool charging: BatteryService.isCharging
         readonly property bool pluggedIn: BatteryService.isPluggedIn
+        // False on desktops and without UPower; only the status and power mode are shown then.
+        readonly property bool hasBattery: BatteryService.batteryAvailable
         readonly property real watts: Math.abs(BatteryService.signedChangeRate)
         readonly property color accent: BatteryService.colorFor("primary", BatteryService.batteryLevel, charging, Theme.surfaceText, pluggedIn)
         // Compares energy like BatteryService's time estimate does, so both switch from the limit to full together.
@@ -90,6 +92,8 @@ Battery {
             return !SettingsData.batteryScaleToChargeLimit && BatteryService.batteryEnergy < BatteryService.batteryCapacity * limit / 100 ? limit : 100;
         }
         readonly property string status: {
+            if (!hasBattery)
+                return "No battery";
             if (pluggedIn && !charging)
                 return "Plugged in, not charging";
             const time = BatteryService.formatTimeRemaining();
@@ -199,6 +203,7 @@ Battery {
                     }
                 ].filter(part => part.to > part.from)
 
+                visible: panel.hasBattery
                 width: parent.width
                 height: 8 + (limited ? limitLabel.height + Theme.spacingXXS : 0)
 
@@ -250,18 +255,20 @@ Battery {
             width: parent.width
 
             InfoRow {
-                visible: !panel.pluggedIn || panel.charging
+                visible: panel.hasBattery && (!panel.pluggedIn || panel.charging)
                 label: panel.charging ? "Charging power" : "Power draw"
                 // UPower reports 0 W for about 10 s after every plug or unplug.
                 value: panel.watts > 0 ? panel.watts.toFixed(1) + " W" : "– W"
             }
 
             InfoRow {
+                visible: panel.hasBattery
                 label: "Capacity"
                 value: `${BatteryService.batteryEnergy.toFixed(1)} / ${BatteryService.batteryCapacity.toFixed(1)} Wh`
             }
 
             InfoRow {
+                visible: panel.hasBattery
                 label: "Health"
                 value: BatteryService.batteryHealth
                 valueColor: parseInt(BatteryService.batteryHealth) < 80 ? Theme.error : Theme.surfaceText
@@ -306,6 +313,7 @@ Battery {
             StyledButton {
                 id: historyRow
 
+                visible: panel.hasBattery
                 width: parent.width
                 height: powerMode.height
                 checkable: true
@@ -357,7 +365,7 @@ Battery {
 
             Column {
                 width: parent.width
-                visible: panel.showHistory
+                visible: panel.hasBattery && panel.showHistory
                 topPadding: Theme.spacingS
                 spacing: Theme.spacingXS
 

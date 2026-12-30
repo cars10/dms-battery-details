@@ -1,0 +1,11 @@
+{
+    "id": "batteryDetails",
+    "name": "Battery Details",
+    "description": "The builtin battery widget with a popout for live power, battery level history, capacity and power mode",
+    "version": "1.0.0",
+    "author": "Carsten König",
+    "type": "widget",
+    "capabilities": ["dankbar-widget"],
+    "component": "./BatteryDetails.qml",
+    "icon": "battery_charging_full"
+}
